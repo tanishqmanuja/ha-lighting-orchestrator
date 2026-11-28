@@ -163,6 +163,64 @@ def test_icon_never_breaks_match():
     ) == {}
 
 
+def test_off_state_matches_irrespective_of_attributes():
+    # An off light has no meaningful brightness/color: a scene that says
+    # state off must match any attribute noise reported while off.
+    expected = {
+        "state": "off",
+        "brightness": 100,
+        "color_mode": "color_temp",
+        "color_temp_kelvin": 4000,
+        "tricolor": "Natural",
+    }
+    actual = {
+        "brightness": 5,
+        "color_mode": "hs",
+        "color_temp_kelvin": 2700,
+        "tricolor": "Warm",
+    }
+    ok, unknown = entity_matches(expected, "off", actual)
+    assert (ok, unknown) == (True, False)
+    assert diff_entity(expected, "off", actual) == {}
+
+
+def test_on_state_still_compares_attributes():
+    # Guard: the off-light exemption must not weaken on-light verification.
+    ok, _ = entity_matches(
+        {"state": "on", "brightness": 100},
+        "on",
+        {"brightness": 5},
+    )
+    assert not ok
+
+
+def test_off_snapshot_ignores_stale_attrs_in_engine():
+    eng = AreaEngine(area_key="living")
+    eng.targets[("zero", "base")] = {
+        "action": "scene.zero",
+        "tracked": ["light.x"],
+        "tuning": MoodTuning(settle=0.001),
+    }
+    eng.snapshots[("zero", "base")] = {
+        "light.x": {"state": "off", "brightness": 100, "tricolor": "Natural"}
+    }
+    eng.note_requested("zero", "base")
+    eng.last_transition_ts -= 100
+    eng.apply_decision(
+        {"light.x": ("off", {"brightness": 5, "tricolor": "Warm"})}
+    )
+    assert eng.status == STATUS_ACTIVE
+    assert eng.mismatch_details == {}
+
+
+def test_off_state_scores_full_confidence_in_approximator():
+    score = _matcher.score_snapshot(
+        {"light.x": {"state": "off", "brightness": 100, "tricolor": "Natural"}},
+        {"light.x": ("off", {"brightness": 5, "tricolor": "Warm"})},
+    )
+    assert score == 100
+
+
 def test_diff_entity_names_failing_attrs():
     assert diff_entity(
         {"state": "on", "brightness": 100}, "on", {"brightness": 100}

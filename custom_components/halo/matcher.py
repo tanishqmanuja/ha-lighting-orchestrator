@@ -64,6 +64,11 @@ def entity_matches(
         # 'off' scenes store state off; lights report off without attrs.
         return False, False
 
+    if exp_state == "off":
+        # Off has no light output: brightness/color are stale leftovers,
+        # so a matched off state is the whole verdict.
+        return True, False
+
     for key, exp_val in expected.items():
         if key == "state" or key in ignore:
             continue
@@ -114,6 +119,10 @@ def diff_entity(
     if exp_state is not None and actual_state != exp_state:
         # State mismatch dominates; attrs are meaningless across on/off.
         return {"state": [exp_state, actual_state]}
+
+    if exp_state == "off":
+        # Off has no light output: never report stale attrs as drift.
+        return {}
 
     for key, exp_val in expected.items():
         if key == "state" or key in ignore:
@@ -168,6 +177,10 @@ def score_snapshot(
         state_total += 1
         if exp_state is None or act_state == exp_state:
             state_hits += 1
+        if exp_state == "off" and act_state == exp_state:
+            # Off matches fully on state alone; attrs are stale noise and
+            # must not drag the confidence down.
+            continue
         for key, exp_val in expected.items():
             if key == "state" or key in ignore:
                 continue
