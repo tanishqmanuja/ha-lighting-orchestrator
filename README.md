@@ -1,7 +1,6 @@
-<picture align="center">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark_logo.png">
-  <img src="assets/logo.png" width="160" alt="HALO logo">
-</picture>
+<p align="center">
+  <img src="assets/banner.webp" width="100%" alt="Home Assistant Lighting Orchestrator">
+</p>
 
 # HALO // Home Assistant Lighting Orchestrator
 
