@@ -1,6 +1,6 @@
 <picture align="center">
-  <source media="(prefers-color-scheme: dark)" srcset="custom_components/halo/brand/dark_logo.png">
-  <img src="custom_components/halo/brand/logo.png" width="160" alt="HALO logo">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark_logo.png">
+  <img src="assets/logo.png" width="160" alt="HALO logo">
 </picture>
 
 # HALO // Home Assistant Lighting Orchestrator

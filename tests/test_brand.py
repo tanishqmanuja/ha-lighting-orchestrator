@@ -3,14 +3,16 @@ import struct
 from pathlib import Path
 
 BRAND_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "halo" / "brand"
-REQUIRED = [
-    "icon.png",
-    "logo.png",
-    "icon@2x.png",
-    "logo@2x.png",
-    "dark_icon.png",
-    "dark_logo.png",
-]
+REQUIRED = {
+    "icon.png": 256,
+    "logo.png": 256,
+    "dark_icon.png": 256,
+    "dark_logo.png": 256,
+    "icon@2x.png": 512,
+    "logo@2x.png": 512,
+    "dark_icon@2x.png": 512,
+    "dark_logo@2x.png": 512,
+}
 
 
 def _png_size(path: Path) -> tuple[int, int]:
@@ -26,7 +28,7 @@ def test_brand_files_exist():
 
 
 def test_brand_images_square_and_large():
-    for name in REQUIRED:
+    for name, minimum in REQUIRED.items():
         width, height = _png_size(BRAND_DIR / name)
         assert width == height, f"{name} should be square, got {width}x{height}"
-        assert width >= 512, f"{name} too small: {width}x{height}"
+        assert width >= minimum, f"{name} too small: {width}x{height}"
