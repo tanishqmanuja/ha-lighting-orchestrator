@@ -1,6 +1,6 @@
 {
   "domain": "halo",
-  "name": "Home Assistant Lighting Orchestrator",
+  "name": "Lighting Orchestrator",
   "codeowners": [
     "@tanishqmanuja"
   ],
